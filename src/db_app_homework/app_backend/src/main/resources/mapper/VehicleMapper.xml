@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wuxi.app_backend.mapper.VehicleMapper">
+
+    <select id="searchVehicles" resultType="map">
+        SELECT
+            v.vehicle_id      AS vehicleId,
+            v.vin             AS vin,
+            b.brand_name      AS brandName,
+            s.series_name     AS seriesName,
+            CONCAT(m.model_year, ' ', m.config_name) AS modelName,
+            v.color           AS color,
+            v.production_date AS productionDate,
+            v.in_stock_date   AS inStockDate,
+            v.purchase_cost   AS purchaseCost,
+            v.suggested_retail_price AS suggestedRetailPrice,
+            v.current_status  AS currentStatus
+        FROM Vehicle v
+        JOIN Model m ON v.model_id = m.model_id
+        JOIN Series s ON m.series_id = s.series_id
+        JOIN Brand b ON s.brand_id = b.brand_id
+        WHERE 1 = 1
+        <if test="currentStatus != null and currentStatus != ''">
+            AND v.current_status = #{currentStatus}
+        </if>
+        <if test="modelId != null">
+            AND v.model_id = #{modelId}
+        </if>
+        <if test="vinKeyword != null and vinKeyword != ''">
+            AND v.vin LIKE CONCAT('%', #{vinKeyword}, '%')
+        </if>
+        <if test="color != null and color != ''">
+            AND v.color = #{color}
+        </if>
+        ORDER BY v.vehicle_id DESC
+    </select>
+
+</mapper>
